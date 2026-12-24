@@ -1,0 +1,16 @@
+# Claude's own working files stay on your computer
+.claude/
+claude/
+CLAUDE.md
+CLAUDE.local.md
+graphify-out/
+# Written by the engine and the tools
+.claude-plugin/types/
+tsconfig.json
+node_modules/
+__pycache__/
+preview.html
+/out/
+*.log
+.DS_Store
+Thumbs.db

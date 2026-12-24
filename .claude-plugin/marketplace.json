@@ -1,0 +1,8 @@
+{
+  "name": "theme-kit",
+  "owner": { "name": "k41ts" },
+  "description": "Template dan tutorial tema desktop Claude Code dengan latar vektor yang bergerak",
+  "plugins": [
+    { "name": "night-lake", "source": "./night-lake", "description": "Contoh tema gelap: danau malam dengan bintang, riak air, dan perahu berlentera" }
+  ]
+}
