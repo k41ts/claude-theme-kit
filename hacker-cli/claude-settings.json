@@ -1,0 +1,21 @@
+{
+  "theme": "custom:hacker",
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "Decrypting",
+      "Compiling",
+      "Tracing route",
+      "Scanning ports",
+      "Injecting coffee",
+      "Bypassing sleep",
+      "Cracking the case",
+      "Spoofing confidence",
+      "Escalating caffeine",
+      "Reading the matrix",
+      "Brute-forcing ideas",
+      "Following the white rabbit"
+    ]
+  },
+  "tui": "default"
+}

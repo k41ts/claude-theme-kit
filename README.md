@@ -1,164 +1,61 @@
 # claude-theme-kit
 
-Bikin tema desktop Claude Code dari gambar lu sendiri: latarnya bergerak, warna aplikasinya ngikut, dan bubble chat-nya disesuaiin.
+Tema buat Claude Code. Nggak perlu ngoding: salin prompt di bawah, tempel ke Claude Code, beres.
 
-![Simulasi tema contoh Night Lake](docs/preview.png)
+## Tema hacker buat CLI
 
-Isi repo:
+![Tema hacker di Windows Terminal](docs/hacker.png)
 
-| Folder | Isinya |
-| --- | --- |
-| `night-lake/` | Tema contoh yang langsung bisa dipasang, sekaligus template |
-| `tools/trace.py` | Mengubah gambar jadi vektor |
-| `tools/preview.mjs` | Melihat gerakannya di browser tanpa memasang tema |
-| `art/night-lake.svg` | Gambar asli tema contohnya |
-
-## Pasang tema contohnya
-
-Dari terminal:
+Hujan kode yang bergerak, Claude nyapa duluan, dan layarnya glitch merah kalau lu belum bales. Butuh Windows, Windows Terminal, dan Python 3.
 
 ```
-claude plugin install night-lake --marketplace k41ts/claude-theme-kit
+Clone https://github.com/k41ts/claude-theme-kit ke folder yang nggak bakal gue hapus, baca hacker-cli/setup.py, lalu jalankan buat masang tema hacker. Tanya dulu gue mau Claude kebuka di folder mana.
 ```
 
-Atau di dalam sesi Claude Code di terminal:
+Habis itu tekan **Win + R**, ketik `hacker`, Enter.
+
+> **Awas:** layarnya berkedip merah tiap 7 detik selama nunggu jawaban lu. Kalau lu sensitif sama kedipan, tambahin "matiin efek glitch dan layar merahnya" di prompt.
+
+## Tema danau malam buat aplikasi desktop
+
+![Simulasi tema Night Lake](docs/preview.png)
 
 ```
-/plugin install night-lake --marketplace k41ts/claude-theme-kit
+Pasang tema night-lake dari marketplace k41ts/claude-theme-kit buat semua sesi, dan nonaktifkan tema lain yang lagi aktif.
 ```
 
-Jawab `y` kalau ditanya soal menambah marketplace, lalu pilih scope `user`.
-
-Di aplikasi desktop: klik **+** di sebelah kotak chat, **Plugins**, **Add marketplace**, isi `k41ts/claude-theme-kit`, lalu **Add plugin**.
-
-Temanya muncul di aplikasi desktop, di dalam sesi. Halaman awal sebelum sesi dibuka tidak ikut berubah. Cuma satu tema yang tampil sekaligus, jadi nonaktifkan tema lain dulu.
-
-Untuk mencopotnya:
-
-```
-claude plugin uninstall night-lake@theme-kit
-```
+Habis itu tutup dan buka lagi aplikasinya.
 
 ## Bikin tema sendiri
 
-Yang dibutuhkan: Claude Code, Python 3 untuk menjiplak gambar, dan Node.js untuk preview.
+Ganti bagian dalam `[kurung]` sesuai mau lu.
+
+**Aplikasi desktop, dari gambar lu:**
 
 ```
-git clone https://github.com/k41ts/claude-theme-kit
-cd claude-theme-kit
-pip install opencv-python numpy
+Clone https://github.com/k41ts/claude-theme-kit dan baca docs/panduan.md. Bikinin tema desktop baru dari gambar [lokasi gambar]. Yang gerak: [rambut berayun, lampu berdenyut pelan]. Warna aplikasi dan bubble chat ikut gambarnya. Kasih lihat preview dulu sebelum dipasang.
 ```
 
-### 1. Pilih gambar
+Paling bagus pakai ilustrasi berwarna rata. Foto dan lukisan yang detail hasilnya jauh dari aslinya.
 
-Latar tema harus berupa vektor (SVG) tanpa foto atau gambar di dalamnya, jadi gambar lu bakal dijiplak ulang jadi bentuk-bentuk berwarna. Hasilnya tergantung gambarnya:
-
-- **Bagus:** ilustrasi dengan warna rata dan tepi tegas, gaya kartun, poster, siluet.
-- **Jelek:** foto dan lukisan penuh gradasi halus. Detailnya hilang dan hasilnya jauh dari aslinya.
-
-Titik yang sangat kecil, seperti bintang, juga bisa hilang, dan gradasi berubah jadi garis-garis warna.
-
-Perhatikan juga letaknya. Bagian tengah jendela ketutup chat, jadi taruh wajah atau objek utama di sekitar 16–32% dari kiri, yaitu celah antara sidebar dan chat. Ukuran pastinya tergantung lebar jendela.
-
-Kalau sumbernya video, ambil satu frame dulu:
+**CLI, pakai wallpaper lu:**
 
 ```
-ffmpeg -ss 2 -i video.mp4 -frames:v 1 frame.png
+Clone https://github.com/k41ts/claude-theme-kit dan baca docs/panduan.md bagian Tema CLI. Bikinin profil Windows Terminal baru buat Claude dengan latar [lokasi gambar], dan perintah [nama] buat bukanya dari Win + R. Profil lain jangan diubah, dan backup setelannya dulu.
 ```
 
-### 2. Jiplak ke vektor
+**Ubah tema hacker:**
 
 ```
-python tools/trace.py frame.png --out night-lake/hooks/scene.js
+Di folder claude-theme-kit, baca docs/panduan.md bagian Tema CLI. Ubah tema hacker: warnanya jadi [biru], sapaannya jadi "[teks]", dan tulisan merahnya jadi "[TEKS]".
 ```
 
-Script ini mencetak `viewBox`, misalnya `0 0 4000 2560`. Catat angkanya buat langkah 3.
-
-Pilihan yang sering kepakai:
-
-| Pilihan | Gunanya |
-| --- | --- |
-| `--detail 950,900,300,260` | Jiplak satu area lebih halus, misalnya wajah: titik tengah x,y lalu lebar dan tinggi jari-jarinya, dalam satuan `viewBox`. Boleh diulang |
-| `--crop 200,0,3000,1900` | Pakai sebagian gambar: x,y,lebar,tinggi dalam piksel gambar asli |
-| `--flip` | Balik kiri-kanan |
-| `--colors 32` | Jumlah warna, bawaannya 24 |
-
-Aplikasi membatasi panjang SVG 131.072 karakter. Script ini menyederhanakan gambarnya sendiri sampai muat.
-
-Punya SVG buatan sendiri? Masukkan langsung: `python tools/trace.py gambar.svg`. Isinya harus bentuk semua, tanpa `<image>` dan `<text>`.
-
-### 3. Kasih gerakan
-
-Buka `night-lake/hooks/sway.ts`. Kode ini jalan untuk tiap piksel di kartu grafis, dan triknya cuma dua:
-
-- **Menggeser:** baca gambar dari posisi yang sedikit beda, dan bagian itu kelihatan bergerak.
-- **Menerangkan:** ubah terangnya pelan-pelan, dan bagian itu kelihatan menyala.
-
-`part(x, y, cx, cy, rx, ry)` menentukan bagian mana yang kena. Contoh, rambut berayun di sekitar titik (700, 1500):
-
-```ts
-const hair = part(x, y, 700, 1500, 200, 400)
-const sx = x + hair * 15 * sin(y * 0.0075 - t * 1.45)
-```
-
-Bintang, air, perahu, dan lampu di file itu khusus buat gambar contoh. Hapus yang nggak kepakai, lalu ganti `4000`, `2560`, dan titik tengahnya (`2000`, `1280`) sesuai `viewBox` lu.
-
-Bikin gerakannya pelan. Jangan ada yang berkedip lebih dari tiga kali per detik, karena bisa memicu kejang pada orang dengan epilepsi fotosensitif.
-
-### 4. Atur warna
-
-Semuanya ada di `night-lake/hooks/register.tsx`:
-
-- `roles` dan `anchors`: warna aplikasi. `surface` untuk latar, `text` untuk tulisan.
-- `UserMessage` dan `AssistantMessage`: bubble lu dan balasan Claude. Dua digit terakhir di kode warna adalah kepekatannya, misalnya `d9` sekitar 85%.
-- `alt`: deskripsi gambar buat pembaca layar.
-
-Biarkan `glass.blur` di `0`. Kaca aplikasi juga menutupi area chat, jadi kalau dinaikkan gambarnya ikut buram.
-
-### 5. Lihat hasilnya
+## Copot
 
 ```
-node tools/preview.mjs night-lake
+Copot tema [hacker / night-lake] dari claude-theme-kit dan balikin setelan gue kayak semula.
 ```
 
-Buka `preview.html` di browser. Gerakannya patah-patah dan agak buram karena dihitung tanpa kartu grafis; di aplikasi lebih tajam dan mulus. Untuk satu frame tajam di detik ke-3,7, tambahkan `#t=3.7` di belakang alamatnya, lalu muat ulang.
+## Lainnya
 
-Terus cek temanya:
-
-```
-claude plugin validate night-lake
-claude plugin test night-lake
-```
-
-### 6. Pasang dari folder sendiri
-
-```
-claude plugin marketplace add ./
-claude plugin install night-lake@theme-kit --scope user
-```
-
-Buka sesi baru di aplikasi desktop buat melihatnya. Setiap habis mengubah sesuatu, naikkan `version` di `night-lake/.claude-plugin/plugin.json`, lalu:
-
-```
-claude plugin marketplace update theme-kit
-claude plugin update night-lake@theme-kit
-```
-
-### 7. Ganti namanya dan bagikan
-
-1. Ganti nama folder `night-lake`.
-2. Ganti tulisan `night-lake` di `plugin.json`, `register.tsx`, `register.test.tsx`, dan `.claude-plugin/marketplace.json`.
-3. Ganti juga `name` dan `owner` di `marketplace.json`.
-4. Upload ke GitHub. Orang lain memasangnya dengan `claude plugin install <nama-tema> --marketplace <username>/<repo>`.
-
-## Atau minta Claude yang ngerjain
-
-Buka folder ini di Claude Code, lalu tulis misalnya:
-
-> Baca README ini, terus bikinin tema baru dari `gambar.png`. Rambutnya berayun, lampunya berdenyut pelan, bubble chat-nya ikut warna gambar.
-
-## Soal hak cipta
-
-Menjiplak gambar ke vektor tidak menjadikannya milik lu. Tema dari karya orang lain sebaiknya disimpan buat dipakai sendiri. Sebelum membagikannya, minta izin pembuatnya.
-
-Kode dan gambar contoh di repo ini berlisensi [MIT](LICENSE), kecuali `make-colors.js` dan `make-colors.d.ts`: keduanya file bawaan dari alat pembuat tema Claude Code dan disertakan apa adanya.
+Mau ngerjain manual? Baca [panduan lengkap](docs/panduan.md). Lisensi [MIT](LICENSE). Kalau bikin tema dari karya orang, simpan buat sendiri atau minta izin dulu sebelum dibagiin.

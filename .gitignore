@@ -14,3 +14,5 @@ preview.html
 *.log
 .DS_Store
 Thumbs.db
+# Copies of your own terminal settings, made by setup.py
+hacker-cli/backup/
