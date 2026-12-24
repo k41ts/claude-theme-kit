@@ -59,17 +59,15 @@ const STYLE: ThemeSetArgs['style'] = {
   ToolUse: { color: '#c3d0dc', backgroundColor: '#101826d9', radius: 10, paddingX: 10 },
 }
 
+// Where nothing draws themes, as in a terminal, this quietly does nothing.
 async function applyLook($: EngineInterface): Promise<void> {
-  let set: Awaited<ReturnType<EngineInterface['theme']['set']>>
-
   try {
-    set = await $.theme.set({ ...LOOK, style: STYLE })
+    await $.theme.set({ ...LOOK, style: STYLE })
   } catch (error) {
     // A build without message styles still gets the picture and the colors.
     $.ui.log(String(error))
-    set = await $.theme.set(LOOK)
+    await $.theme.set(LOOK)
   }
-  $.ui.status(set.isDrawn ? undefined : set.reason)
 }
 
 export const register: Register = on => {
