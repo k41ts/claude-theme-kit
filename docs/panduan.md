@@ -163,11 +163,13 @@ Tema desktop tidak tampil di terminal. Tampilan CLI dibuat dari profil Windows T
 | --- | --- |
 | `setup.py` | Menambah profil "Claude Hacker" dan perintah `hacker`. `--start <folder>` memilih folder awal, `--undo` mencopot semuanya |
 | `rain.py` | Menggambar `rain.gif`, latar hujan kodenya |
-| `glitch.hlsl` | Efek glitch dan layar merah. Hurufnya ada di `LETTERS`, waktunya di `fmod(Time, 7)` |
+| `glitch.hlsl` | Efek glitch dan layar merah. Hurufnya ada di `LETTERS`, waktunya di `SCRIPT` dalam `mod/hooks/register.tsx` |
 | `theme.json`, `claude-settings.json` | Warna garis input, kata-kata loading, dan mode layar |
 | `mod/` | Sapaan pembuka, bentuk chat, dan penanda "lagi nunggu jawaban" |
 
-Cara kerjanya: `mod/` mengecat empat sel di bawah input dengan warna `#021D0B` selama Claude menunggu. `glitch.hlsl` mencari warna itu, menyembunyikannya, lalu menjalankan efeknya. Kalau warnanya diganti, ganti di dua file itu.
+Cara kerjanya: selama Claude menunggu, `mod/` memutar efeknya frame demi frame. Tiap frame, ia mengecat empat sel di bawah input dengan warna yang berisi nomor frame-nya. `glitch.hlsl` mencari warna itu, menyembunyikannya, lalu menggambar frame tersebut. Kalau urutan frame atau warnanya diganti, ganti di dua file itu.
+
+Jangan pakai `Time` di `glitch.hlsl`. Begitu dipakai, Windows Terminal menggambar ulang layar tanpa henti walaupun tidak ada yang bergerak. Di satu laptop dengan layar 165 Hz, itu memakan sekitar 60% GPU, dibanding 1-3% dengan cara yang sekarang.
 
 Teks "MENUNGGU JAWABAN ANDA" digambar per titik: tiap huruf 5 x 7 titik, baris 0-3 di angka pertama dan baris 4-6 di angka kedua, lima bit per baris. Kalau teksnya diganti, ganti juga `COUNT`.
 

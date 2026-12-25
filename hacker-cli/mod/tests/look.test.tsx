@@ -1,4 +1,4 @@
-import { expect, test } from 'claude-code/testing'
+import { expect, mock, test } from 'claude-code/testing'
 
 const STATUS = {
   plugin: 'hacker-look',
@@ -9,16 +9,33 @@ const STATUS = {
 } as const
 const TURN = { reason: 'answer', answer: 'hi', durationMs: 10, isAborted: false, turnId: 't1' } as const
 
-test('the marker shows once Claude has answered, not when a helper has', async ($, on) => {
+test('frames play once Claude has answered, rest in between, and stop with a prompt', async ($, on) => {
+  const clock = mock.clock(on)
   on('turn.complete', () => ({ text: '' }))
+  on('prompt.submit', (_, e) => ({ text: e.text }))
 
   const ui = await $.ui.mount(STATUS)
   const marker = async () => (await ui.find({ type: 'Text' }))?.props.backgroundColor
 
-  expect(await marker()).toBe(undefined)
   await $.turn.complete({ ...TURN, agentId: 'a1' })
+  await clock.advance(2150)
   expect(await marker()).toBe(undefined)
+
   await $.turn.complete(TURN)
-  expect(await marker()).toBe('#021D0B')
+  await clock.advance(2000)
+  expect(await marker()).toBe(undefined)
+  await clock.advance(110)
+  expect(await marker()).toBe('#021d40')
+  await clock.advance(62)
+  expect(await marker()).toBe('#021d42')
+  await clock.advance(31 * 62)
+  expect(await marker()).toBe(undefined)
+
+  await clock.advance(2600)
+  expect(await marker()).toBe('#021d7e')
+  await $.prompt.submit({ text: 'ok', wait: false, origin: { kind: 'composer' } })
+  expect(await marker()).toBe(undefined)
+  await clock.advance(9000)
+  expect(await marker()).toBe(undefined)
   await ui.unmount()
 })

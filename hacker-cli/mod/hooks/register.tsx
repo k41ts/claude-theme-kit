@@ -1,12 +1,52 @@
 import { atom, read, update } from 'claude-code'
-import type { Register } from 'claude-code'
+import type { EngineInterface, Register } from 'claude-code'
 
 const GREETING = 'Halo. Mau ngerjain apa hari ini?'
-// glitch.hlsl looks for a cell of exactly this color, and shakes the screen while it is there.
-const MARKER = '#021D0B'
+const FRAME_MS = 62
+// What glitch.hlsl plays while Claude waits: a frame's number, or null for a rest, and for how long.
+const SCRIPT: readonly (readonly [number | null, number])[] = [
+  [null, 2100],
+  ...Array.from({ length: 31 }, (_, i) => [i, FRAME_MS] as const),
+  [null, 2650],
+  ...Array.from({ length: 4 }, (_, i) => [31 + i, FRAME_MS] as const),
+]
+
+/** The color glitch.hlsl reads: green says it is ours, blue which frame, red which round. */
+const toMarker = (frame: number, round: number) =>
+  `#${[2 + 2 * (round % 8), 29, 64 + 2 * frame].map(n => n.toString(16).padStart(2, '0')).join('')}`
 
 const typed = atom({ plugin: 'hacker-look', key: 'typed' } as const, 0)
-const isAnswered = atom({ plugin: 'hacker-look', key: 'isAnswered' } as const, false)
+const marker = atom({ plugin: 'hacker-look', key: 'marker' } as const, null)
+
+let timer: { cancel: () => void } | undefined
+let isWaiting = false
+let run = 0
+
+async function calm($: EngineInterface): Promise<void> {
+  if (!isWaiting) {
+    return
+  }
+
+  isWaiting = false
+  run += 1
+  timer?.cancel()
+  await update($, marker, () => null)
+}
+
+async function play($: EngineInterface, id: number, index: number, round: number): Promise<void> {
+  const [frame, ms] = SCRIPT[index] ?? [null, 1000]
+  if (id !== run) {
+    return
+  }
+
+  await update($, marker, () => (frame === null ? null : toMarker(frame, round)))
+  if (id !== run) {
+    return
+  }
+
+  const isLast = index + 1 >= SCRIPT.length
+  timer = $.clock.after(ms, () => play($, id, isLast ? 0 : index + 1, isLast ? round + 1 : round))
+}
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
@@ -25,7 +65,7 @@ export const register: Register = on => {
   })
 
   on('prompt.submit', async ($, e, next) => {
-    await update($, isAnswered, () => false)
+    await calm($)
 
     return next(e)
   })
@@ -33,16 +73,16 @@ export const register: Register = on => {
   // The first key of an answer calms the screen: typed, or a prompt from the history.
   on('prompt.edit', async ($, e, next) => {
     const box = await next(e)
-    if (box.text !== '' && (await read($, isAnswered))) {
-      await update($, isAnswered, () => false)
+    if (box.text !== '') {
+      await calm($)
     }
 
     return box
   })
 
   on('prompt.change', async ($, e, next) => {
-    if (e.text !== '' && (await read($, isAnswered))) {
-      await update($, isAnswered, () => false)
+    if (e.text !== '') {
+      await calm($)
     }
 
     return next(e)
@@ -52,7 +92,10 @@ export const register: Register = on => {
     const result = await next(e)
     // A helper agent's turn ends here too, with Claude still at work.
     if (e.agentId === undefined) {
-      await update($, isAnswered, () => true)
+      await calm($)
+      isWaiting = true
+      run += 1
+      await play($, run, 0, 0)
     }
 
     return result
@@ -109,9 +152,11 @@ export const register: Register = on => {
   // One row under the prompt, blank to the eye. It stays, so the prompt does not jump.
   on('ui.render', { component: 'StatusLine' }, async ($, e) => {
     const { Text } = $.ui.resolve(e)
-    const isWaiting = (await read($, isAnswered)) && !e.props.isWorking
+    const color = await read($, marker)
 
-    return isWaiting ? <Text backgroundColor={MARKER}>{'    '}</Text> : <Text> </Text>
+    return color === null || e.props.isWorking
+      ? <Text> </Text>
+      : <Text backgroundColor={color}>{'    '}</Text>
   })
 
   on('ui.render', { component: 'PromptHint' }, ($, e) => {

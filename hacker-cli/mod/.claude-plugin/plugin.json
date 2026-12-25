@@ -1,1 +1,1 @@
-{ "name": "hacker-look", "version": "0.2.0", "description": "A bare command-prompt look for the Claude CLI: Claude greets first, and the screen glitches while it waits for you", "author": { "name": "k41ts" }, "license": "MIT", "types": "./types/index.d.ts" }
+{ "name": "hacker-look", "version": "0.2.1", "description": "A bare command-prompt look for the Claude CLI: Claude greets first, and the screen glitches while it waits for you", "author": { "name": "k41ts" }, "license": "MIT", "types": "./types/index.d.ts" }

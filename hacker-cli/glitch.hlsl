@@ -1,24 +1,30 @@
 // Shakes the terminal in short bursts while Claude waits for an answer.
-// The mod shows it by painting a few cells near the bottom left in MARKER.
+// The mod is the clock: for each frame it paints a few cells near the bottom left in a color that
+// says which frame it is. Do not use Time here: with it, the terminal redraws without a pause,
+// also when nothing moves, and that keeps the graphics card busy.
 Texture2D shaderTexture;
 SamplerState samplerState;
 cbuffer PixelShaderSettings { float Time; float Scale; float2 Resolution; float4 Background; };
 
-static const float3 MARKER = float3(2, 29, 11) / 255;
-
 float hash(float n) { return frac(sin(n * 91.345) * 47453.545); }
 
-bool isMarker(float4 c) { return c.a > 0.95 && all(abs(c.rgb - MARKER) < 0.006); }
-
-bool isWaiting()
+// The mod's cells: green is always 29, blue counts the frame and red the round, both in steps of two.
+bool isMarker(float4 c)
 {
-    // The marker sits under the prompt, wherever that is on screen.
+    float3 v = c.rgb * 255;
+    return c.a > 0.95 && abs(v.g - 29) < 0.6 && v.r < 17 && v.b > 63 && v.b < 134;
+}
+
+float4 findMarker()
+{
+    // It sits under the prompt, wherever that is on screen.
     float x = 50 * Scale;
     [loop] for (float y = Resolution.y - 3; y > 0; y -= 9)
     {
-        if (isMarker(shaderTexture.Load(int3(x, y, 0)))) return true;
+        float4 c = shaderTexture.Load(int3(x, y, 0));
+        if (isMarker(c)) return c;
     }
-    return false;
+    return 0;
 }
 
 // "MENUNGGU JAWABAN ANDA", five dots wide and seven high: rows 0-3 in x, rows 4-6 in y.
@@ -63,13 +69,14 @@ float4 main(float4 pos : SV_POSITION, float2 tex : TEXCOORD) : SV_TARGET
     float4 plain = shaderTexture.Sample(samplerState, tex);
     bool isHere = isMarker(plain); // never seen
     if (isHere) plain = 0;
-    // Every seven seconds: glitch, red with the words, glitch, back. A small shake in between.
-    float t = fmod(Time, 7);
-    bool isRed = t > 0.35 && t < 1.75;
-    float power = t < 0.45 || (t > 1.6 && t < 1.95) ? 1 : (isRed ? 0.12 : (t > 4.6 && t < 4.85 ? 0.6 : 0));
-    [branch] if (power == 0 || !isWaiting()) return plain;
+    float4 marker = findMarker();
+    [branch] if (marker.a == 0) return plain;
 
-    float step = floor(Time * 16);
+    // Frames 0-30: glitch, red with the words, glitch. Frames 31-34: the small shake in between.
+    float frame = round((marker.b * 255 - 64) / 2);
+    bool isRed = frame >= 6 && frame < 28;
+    float power = frame > 30 ? 0.6 : (frame < 8 || frame > 25 ? 1 : 0.12);
+    float step = frame + 40 * round((marker.r * 255 - 2) / 2);
     float band = floor(pos.y / (Scale * (10 + 34 * hash(step))));
     float pick = hash(band + step * 7.3);
     float shift = pick > 0.62 ? (hash(band * 3.1 + step) - 0.5) * 0.09 * power : 0;
