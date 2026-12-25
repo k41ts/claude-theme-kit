@@ -3,6 +3,7 @@
   "base": "dark-ansi",
   "overrides": {
     "promptBorder": "#020804",
-    "promptBorderShimmer": "#020804"
+    "promptBorderShimmer": "#020804",
+    "error": "#D9F24B"
   }
 }
